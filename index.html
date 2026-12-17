@@ -1,15 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-6J1M89GB0Q"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-    
-      gtag('config', 'G-6J1M89GB0Q');
-    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
@@ -132,7 +123,6 @@
     const terminalOutput = document.getElementById('terminal-output');
     const cliInput = document.getElementById('cli-input');
     const promptSpan = document.getElementById('prompt');
-    let userIP = 'host';
     let output = '';
 
     const commands = {
@@ -162,17 +152,6 @@
         },
     };
 
-    // Fetch IP and update prompt
-    fetch('https://api.ipify.org?format=json')
-        .then(response => response.json())
-        .then(data => {
-            userIP = data.ip;
-            promptSpan.textContent = `0xste@${userIP}:~$`;
-        })
-        .catch(error => {
-            appendOutput('System', 'Error fetching IP address.');
-        });
-
     function processCommand(input) {
         const [command, ...args] = input.split(' '); // Split input into command and arguments
         const argString = args.join(' '); // Join arguments back to a single string
@@ -180,7 +159,7 @@
         if (command === 'clear') {
             terminalOutput.innerHTML = ''; // Clear terminal output
             cliInput.value = ''; // Clear input field
-            promptSpan.textContent = `0xste@${userIP}:~$`; // Reset prompt
+            promptSpan.textContent = `0xste@host:~$`; // Reset prompt
             return;
         }
 
@@ -208,7 +187,7 @@
     function appendOutput(input, output) {
         const prompt = document.createElement('span');
         prompt.className = 'prompt';
-        prompt.textContent = `0xste@${userIP}:~$`;
+        prompt.textContent = `0xste@host:~$`;
         terminalOutput.append(prompt, ` ${input}\n${output}\n`);
         terminalOutput.scrollTop = terminalOutput.scrollHeight;
     }
