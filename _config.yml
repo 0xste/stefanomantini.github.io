@@ -1,1 +1,1 @@
-exclude: [AGENTS.md, CLAUDE.md]
+exclude: [AGENTS.md, CLAUDE.md, README.md]
