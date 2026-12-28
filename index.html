@@ -137,7 +137,7 @@
 
     const commands = {
         'help': 'Available commands: \nhelp - Show available commands\nclear - clear the terminal screen\nabout - Information about the author\nlinkedin - Open LinkedIn\n' +
-            'github - Open GitHub\nblog - Open Blog\nls – list directory contents\ncat – concatenate and print files\nrm – remove directory entries',
+            'github - Open GitHub\nblog - Open Blog\nls – list directory contents\ncat – concatenate and print files\nrm – remove directory entries\ncv - Show my résumé',
         'about': 'Seasoned engineering leader with a proven track record of architecting and scaling global, distributed systems that power mission-critical platforms. Adept at crafting data-driven technical strategy, leading cross-functional teams, and fostering a culture of innovation to provide highly available, resilient solutions at scale for global technology platforms.',
         'linkedin': () => {
             window.open("https://www.linkedin.com/in/stefanomantini", "_blank");
@@ -206,7 +206,10 @@
     }
 
     function appendOutput(input, output) {
-        terminalOutput.innerHTML += `<span class="prompt">0xste@${userIP}:~$</span> ${input}\n${output}\n`;
+        const prompt = document.createElement('span');
+        prompt.className = 'prompt';
+        prompt.textContent = `0xste@${userIP}:~$`;
+        terminalOutput.append(prompt, ` ${input}\n${output}\n`);
         terminalOutput.scrollTop = terminalOutput.scrollHeight;
     }
 
@@ -316,11 +319,9 @@
     function triggerBSOD() {
         const body = document.body;
 
-        // Store the original content to restore later
-        originalHTML = body.innerHTML;
-
         // Remove the terminal and replace it with the BSOD screen
         body.innerHTML = '';
+        body.style.display = 'block'; // the centred flex layout clips tall content
         body.style.backgroundColor = '#0000aa';
         body.style.color = '#ffffff';
         body.style.fontFamily = 'Consolas, "Courier New", monospace';
@@ -356,7 +357,7 @@
             <p>Beginning dump of physical memory ...</p>
             <p>Dumping physical memory to disk: 40%</p>
             <p class="flicker">Dump complete.</p>
-            <p class="flicker">Press Ctrl+R to restart</p>
+            <p class="flicker">Press any key or tap to restart</p>
         </div>
     `;
 
@@ -376,8 +377,11 @@
     `;
         document.head.appendChild(styleSheet);
 
-        // Listen for 'Ctrl+Alt+Del' keypress or "exit" command to recover
-        window.addEventListener('keydown', handleBSODExit);
+        // Delayed so the Enter that got us here doesn't restart straight away
+        setTimeout(() => {
+            window.addEventListener('keydown', () => location.reload());
+            window.addEventListener('pointerdown', () => location.reload());
+        }, 500);
     }
 
     // Handle input submission
@@ -403,9 +407,10 @@
         processCommand("help");
         cliInput.focus();
     };
-    window.focus = () => {
-        cliInput.focus();
-    };
+    // Clicking the page returns to the prompt, unless text is being selected
+    document.addEventListener('click', () => {
+        if (!window.getSelection().toString()) cliInput.focus();
+    });
 
 
 </script>
